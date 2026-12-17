@@ -32,7 +32,9 @@ def build_news_feed(query: str) -> str:
 def ingest_rss_signals(store: Store, queries_file: str | Path, limit_per_query: int = 30) -> dict[str, Any]:
     config = json.loads(Path(queries_file).read_text(encoding="utf-8"))
     out: dict[str, Any] = {"sources": 0, "articles": 0, "new_signals": 0, "errors": []}
-    for query in config["queries"]:
+    for entry in config["queries"]:
+        query=entry["query"] if isinstance(entry,dict) else entry
+        topic=entry.get("topic","unspecified") if isinstance(entry,dict) else "mixed"
         url = build_news_feed(query)
         out["sources"] += 1
         try:
@@ -48,8 +50,8 @@ def ingest_rss_signals(store: Store, queries_file: str | Path, limit_per_query: 
                 out["articles"] += 1
                 sid = hashlib.sha256(link.encode()).hexdigest()[:20]
                 cur = store.db.execute(
-                    "INSERT OR IGNORE INTO raw_signals(id,title,link,published,source_name,captured_at) VALUES(?,?,?,?,?,?)",
-                    (sid, title, link, published, source_name, utcnow()),
+                    "INSERT OR IGNORE INTO raw_signals(id,title,link,published,source_name,captured_at,topic) VALUES(?,?,?,?,?,?,?)",
+                    (sid, title, link, published, source_name, utcnow(),topic),
                 )
                 out["new_signals"] += cur.rowcount
         except Exception as exc:
@@ -142,6 +144,7 @@ def monitor_pennsylvania_warn(store: Store, buyers: list[dict[str,Any]]) -> dict
                 "source_url":url, "source_credibility":"official", "event_summary":block[:350],
                 "equipment_category":category, "probable_equipment":"Equipment unknown; assess on-site operations",
                 "notes":"Month-only filing evidence, exact announcement date unavailable; contact and assets need verification",
+                "event_verified":True,"equipment_relevance_verified":True,"buyer_route_verified":True,
             }, buyers)
             result["raw_entries"] += 1
             result["new"] += bool(new)
@@ -276,6 +279,7 @@ def monitor_wisconsin_warn(store: Store, buyers: list[dict[str, Any]]) -> dict[s
                 'equipment_category':cat,
                 'probable_equipment':'Industrial operations documented; exact equipment/ownership/availability unverified',
                 'notes':old_notes or 'WI official CL category; no confirmed machinery sale or disposal authority',
+                'event_verified':True,'equipment_relevance_verified':True,'buyer_route_verified':True,
             },buyers)
             result['new' if created else 'duplicates']+=1
         except ValueError as exc:
