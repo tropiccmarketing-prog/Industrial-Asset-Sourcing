@@ -95,9 +95,15 @@ def plan_reconciliation(tab:str,remote:list[list[Any]],local:list[list[Any]],*,r
     if not local or local[0]!=TABS[tab]: raise ValueError(f'{tab}: unexpected local headers')
     if remote and remote[0]!=local[0]: raise ValueError(f'{tab}: existing header mismatch; no edits allowed')
     if not remote: remote=[local[0]]
+    def stable_key(row):
+        if tab=='Suppression List':
+            email=_str(row[0] if len(row)>0 else '').strip().casefold()
+            company=_str(row[1] if len(row)>1 else '').strip().casefold()
+            return email if email else ('company:'+company if company else '')
+        return _str(row[0] if row else '').strip().casefold()
     index={};conflicts=[]
     for i,row in enumerate(remote[1:],start=2):
-        key=_str(row[0] if row else '').strip().casefold()
+        key=stable_key(row)
         if not key: continue
         if key in index: raise ValueError(f'{tab}: duplicate remote stable ID {key}')
         index[key]=(i,row)
@@ -108,12 +114,12 @@ def plan_reconciliation(tab:str,remote:list[list[Any]],local:list[list[Any]],*,r
     for row in remote_other.get('Outreach Email Log',[]):
         if len(row)<13: continue
         status=_str(row[12]).casefold()
-        if status in ('sent','delivered','reply'):
+        if status in ('sent','delivered','reply','send-reserved','send-uncertain'):
             sent_leads.add(_str(row[1]).casefold())
             if row[10]: gmail_ids.add(_str(row[10]).casefold())
     append=[]
     for row in local[1:]:
-        key=_str(row[0] if row else '').strip().casefold()
+        key=stable_key(row)
         if not key: continue
         if key in index:
             if [_str(x) for x in index[key][1]] != [_str(x) for x in row]:
