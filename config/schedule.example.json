@@ -1,0 +1,6 @@
+{
+  "timezone": "America/Chicago",
+  "research_times_local": ["06:00", "13:00"],
+  "email_sending_enabled": false,
+  "note": "Scheduling is handled by the existing ChatGPT Industrial Asset Leads automation until a durable hosted database and credentials are configured. GitHub Actions manual dry-runs are not a replacement for persistent hosting."
+}
