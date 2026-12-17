@@ -58,7 +58,7 @@ class EngineTests(unittest.TestCase):
     def test_verified_contact_is_not_sufficient_for_offmarket_evidence(self):
         lid,_=self.store.upsert(event(contact_status='verified_published'),BUYERS)
         row=self.store.db.execute('SELECT stage,equipment_status FROM leads WHERE id=?',(lid,)).fetchone()
-        self.assertEqual(row['stage'],'Verified contact')
+        self.assertEqual(row['stage'],'Relevant industrial asset potential')
         self.assertEqual(row['equipment_status'],POTENTIAL_ONLY)
         draft=build_draft(self.store,lid)
         self.assertEqual(draft['status'],'provisional-draft-not-sendable')
