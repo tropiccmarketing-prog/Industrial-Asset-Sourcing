@@ -1,0 +1,32 @@
+name: Manual safe industrial research
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry_run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and run no-network safety tests
+        run: |
+          pip install -e .
+          python -m unittest discover -s tests -v
+      - name: Research public RSS and state WARN data WITHOUT emailing
+        run: |
+          export TROPIC_DB_PATH="$RUNNER_TEMP/tropic.sqlite3"
+          tropic-assets init
+          tropic-assets research-wi || echo 'WI source currently unavailable — see logs'
+          tropic-assets research-pa || echo 'PA source currently unavailable — see logs'
+          tropic-assets research-rss || echo 'RSS sources currently unavailable — see logs'
+          tropic-assets report
+          tropic-assets export --dir "$RUNNER_TEMP/export"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-source-research-dry-run
+          path: ${{ runner.temp }}/export/
+          retention-days: 7
