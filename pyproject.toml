@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tropic-industrial-assets"
+version = "0.1.0"
+description = "Evidence-first nationwide industrial asset sourcing with SQLite persistence, safe outreach and optional Google Workspace integrations"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+google = ["google-auth>=2.0", "google-api-python-client>=2.0"]
+
+[project.scripts]
+tropic-assets = "tropic_assets.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
