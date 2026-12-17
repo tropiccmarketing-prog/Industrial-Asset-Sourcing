@@ -1,6 +1,6 @@
 # Tropic Commerce — Industrial Asset Sourcing Engine
 
-**Status (December 17, 2026): V2 contact-enrichment prototype, verified 40-test offline suite, native operational Google Sheet updated; live code scheduler and standalone Gmail API still NOT deployed.**
+**Status (December 17, 2026): V2 contact-enrichment prototype, verified 44-test offline suite, native operational Google Sheet updated; live code scheduler and standalone Gmail API still NOT deployed.**
 
 Evidence-first nationwide industrial research, buyer matching, persistent lead tracking, outreach drafting, Gmail safety gates, optional Google Sheets synchronization, and a real initial public-source research seed. This system facilitates introductions; Tropic Commerce does **not** buy, transport, or own equipment.
 
@@ -8,7 +8,7 @@ Evidence-first nationwide industrial research, buyer matching, persistent lead t
 
 | Component | Status |
 |---|---|
-| SQLite persistent database, independent event/equipment/buyer gates and deduplication | Implemented and regression-tested (40 offline tests) |
+| SQLite persistent database, independent event/equipment/buyer gates and deduplication | Implemented and regression-tested (44 offline tests) |
 | Published buyer/referral rules | 9 programs curated from official pages, revalidate deal-by-deal |
 | Real initial research | 34 public-source facility event signals; neither equipment for sale nor outreach contacts confirmed |
 | Google News RSS (diverse nationwide search topics) | Working adapter and mocked-feed test; external live fetching requires network |
@@ -135,7 +135,7 @@ Typical hourly logic for a future authenticated hosted worker: monitor source in
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Coverage now includes **40** offline tests: independent event/contact/buyer readiness, A/B/C/D routing, unverified mail exclusion, source candidate extraction, old closures, acquired assets, score preservation, duplicate events, suppression, prior outreach, same-ID stale-sheet conflicts, interrupted sync recovery, Gmail message-ID de-duplication, buyer exclusivity, and sender disabled-by-default safeguards. The user-facing initial research is not proof of actual commission eligibility.
+Coverage now includes **44** offline tests: independent event/contact/buyer readiness, A/B/C/D routing, unverified mail exclusion, source candidate extraction, old closures, acquired assets, score preservation, duplicate events, suppression, prior outreach, same-ID stale-sheet conflicts, interrupted sync recovery, Gmail message-ID de-duplication, buyer exclusivity, and sender disabled-by-default safeguards. The user-facing initial research is not proof of actual commission eligibility.
 
 ## File layout
 
