@@ -84,7 +84,7 @@ class ContactQualificationTests(unittest.TestCase):
         lid,_=self.db.upsert(event(),BUYERS)
         add_contact(self.db,new_contact(lid,email_verification='inferred'))
         self.assertIsNone(choose_contact(self.db,lid))
-        self.assertEqual(self.db.get_leads()[0]['stage'],'Verified contact')
+        self.assertEqual(self.db.get_leads()[0]['stage'],'Relevant industrial asset potential')
 
     def test_duplicate_contact_id_is_upserted_once(self):
         lid,_=self.db.upsert(event(),BUYERS)
@@ -232,3 +232,35 @@ class AdditionalDocTests(unittest.TestCase):
         subject,body=draft_for_lead(l,chosen)
         self.assertIn('Hi Riley,',body)
         self.assertNotIn('Hi Harry,',body)
+
+class AdditionalSafetyTests(unittest.TestCase):
+    def test_legacy_warn_hr_address_does_not_advance_verified_contact_tier(self):
+        with tempfile.TemporaryDirectory() as td:
+            s=Store(Path(td)/'db.sqlite')
+            s.upsert(event(contact_name='Human Resources Contact',contact_title='Human Resources Director',
+                           contact_status='verified_published',contact_email='hr@example.com'),BUYERS)
+            self.assertEqual(s.get_leads()[0]['stage'],'Relevant industrial asset potential')
+            s.close()
+
+    def test_company_only_suppression_survives_append_only_sync(self):
+        h=TABS['Suppression List'];remote=[h,['','Old Company','opt-out','2026-12-12']]
+        local=[h,['','Old Company','opt-out','2026-12-12'],['','New Company','no contact','2026-12-14']]
+        r=plan_reconciliation('Suppression List',remote,local)
+        self.assertEqual(len(r['append']),1)
+        self.assertEqual(r['append'][0][1],'New Company')
+
+    def test_uncertain_send_blocks_retry_regardless_of_new_message_id(self):
+        h=TABS['Outreach Email Log']
+        first=['MSG1','TC-1','','a@example.com','','','','','','','','','send-uncertain']
+        second=['MSG2','TC-1','','a@example.com','','','','','','','','','draft-ready']
+        r=plan_reconciliation('Outreach Email Log',[h,first],[h,second],remote_other={'Outreach Email Log':[h,first]})
+        self.assertEqual(len(r['append']),0)
+        self.assertEqual(r['conflicts'][0]['reason'],'existing_sheet_successful_send_for_lead')
+
+    def test_manual_notes_persist_when_source_is_rediscovered(self):
+        with tempfile.TemporaryDirectory() as td:
+            s=Store(Path(td)/'db.sqlite')
+            lid,_=s.upsert(event(notes='Human verified notes: call in January'),BUYERS)
+            s.upsert(event(notes='Old headline excerpt',source_url='https://example.org/duplicate'),BUYERS)
+            self.assertEqual(s.get_leads()[0]['notes'],'Human verified notes: call in January')
+            s.close()
