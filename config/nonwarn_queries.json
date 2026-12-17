@@ -1,0 +1,17 @@
+{
+  "queries": [
+    {"topic":"cnc_replacement","query":"manufacturer replaced older CNC machine with new machining center US when:30d"},
+    {"topic":"cnc_replacement","query":"site:modernmachineshop.com replacing old CNC equipment manufacturing when:90d"},
+    {"topic":"equipment_modernization","query":"manufacturer replacing production line with automation industrial equipment when:30d"},
+    {"topic":"equipment_modernization","query":"industrial company retrofitting upgrading manufacturing equipment United States when:30d"},
+    {"topic":"facility_relocation","query":"metal fabrication manufacturer relocating new facility manufacturing United States when:30d"},
+    {"topic":"facility_consolidation","query":"manufacturer consolidating production facilities moving manufacturing equipment United States when:30d"},
+    {"topic":"machinery_installation","query":"site:thefabricator.com installed new press brake replacing machine when:90d"},
+    {"topic":"machinery_installation","query":"site:mmsonline.com installs machine tool automation replaces old when:90d"},
+    {"topic":"manufacturer_case_study","query":"site:mazakusa.com customer upgraded machines manufacturing case study"},
+    {"topic":"manufacturer_case_study","query":"site:haascnc.com customer installed new CNC machine replaces existing"},
+    {"topic":"industrial_lease_change","query":"manufacturer relocates due to industrial lease expiration manufacturing facility when:60d"},
+    {"topic":"production_line_replacement","query":"manufacturer replaces legacy packaging production line with new automated line USA when:60d"}
+  ],
+  "rule":"News and manufacturer stories become raw unverified signals, NEVER confirmed surplus or outreach-ready without source review."
+}
