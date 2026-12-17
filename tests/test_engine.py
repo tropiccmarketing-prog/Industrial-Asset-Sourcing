@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tropic_assets.core import Store, POTENTIAL_ONLY, buyer_directory, match_buyers
-from tropic_assets.outreach import build_draft, classify_reply, send_one
+from tropic_assets.outreach import build_draft, classify_reply, send_one, draft_for_lead
 from tropic_assets.sources import ingest_rss_signals
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -129,6 +129,25 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(second['duplicate'],first['new'])
         self.assertEqual(self.store.metrics()['outreach_ready'],0)
         self.assertEqual(self.store.metrics()['emails_sent'],0)
+
+
+    def test_direct_outreach_says_interest_not_broker_business_model(self):
+        subject, body = draft_for_lead(event(), {'tier': 'A', 'full_name': 'Alex Example'})
+        self.assertIn('Alex', body)
+        self.assertIn("I'm interested in details", body)
+        self.assertIn('equipment', body.lower())
+        self.assertNotIn('industrial equipment buyers', body)
+        self.assertNotIn('connect equipment owners', body)
+        self.assertNotIn('I will buy', body)
+        self.assertNotIn('Business inquiry.', body)
+        self.assertTrue(subject.startswith('Equipment availability'))
+
+    def test_routing_inquiry_asks_right_contact_without_broker_pitch(self):
+        subject, body = draft_for_lead(event(), {'tier': 'B'})
+        self.assertIn('machinery sales', body)
+        self.assertIn('could you point me', body)
+        self.assertNotIn('I work with industrial equipment buyers', body)
+        self.assertNotIn('personally purchase', body)
 
     def test_reply_classifier(self):
         self.assertEqual(classify_reply('Please remove me from your list'),'Opt-out request')
