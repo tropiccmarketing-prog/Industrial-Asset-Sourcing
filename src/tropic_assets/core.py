@@ -230,9 +230,8 @@ class Store:
             review=self.db.execute("SELECT excluded_from_outreach FROM lead_reviews WHERE lead_id=?",(lid,)).fetchone()
             if ok and current_eligible(lead) and not (review and review[0]) and not self.is_suppressed(c['email'],lead['company']):
                 ready=True
-        # Legacy contact metadata is not sufficient to prove an email route is current.
-        if not has_known_contact and lead.get('contact_status') in ('verified_published','verified_general','verified_decision_maker') and valid_email(lead.get('contact_email','')):
-            has_known_contact=True
+        # Historic WARN/HR emails are provenance only. Only reviewed Tier A/B contacts
+        # may advance a prospect beyond equipment-potential research.
         if evt and has_known_contact: stage='Verified contact'
         if evt and asset and money and ready and not self.has_outreach(lid): stage='Outreach-ready'
         if self.has_outreach(lid): stage='Contacted'
@@ -294,6 +293,14 @@ class Store:
                     x[k]=old.get(k,'')
             if old.get('source_credibility')=='official' and x.get('source_credibility')!='official':
                 x['source_credibility']='official';x['source_url']=old['source_url']
+            # Never replace a manually maintained note with a freshly scraped snippet.
+            if old.get('notes'):
+                x['notes']=old['notes']
+            # Stronger previously confirmed professional contact provenance wins over re-scraped guesses.
+            old_contact_status=old.get('contact_status') or ''
+            if old_contact_status in {'verified_decision_maker','verified_general'} and x.get('contact_status') not in {'verified_decision_maker','verified_general'}:
+                for ck in ('contact_name','contact_title','contact_email','contact_source','contact_status'):
+                    x[ck]=old.get(ck) or ''
             # Contact updates never imply that the underlying event was independently verified.
             for k in ('event_verified','equipment_relevance_verified','buyer_route_verified'):
                 x[k]=truthy(x.get(k)) or truthy(old.get(k))
