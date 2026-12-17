@@ -1,6 +1,6 @@
 # Tropic Commerce — Industrial Asset Sourcing Engine
 
-**Status (December 17, 2026): working local dry-run MVP; no live email or deployed code scheduler.**
+**Status (December 17, 2026): V2 contact-enrichment prototype, verified 40-test offline suite, native operational Google Sheet updated; live code scheduler and standalone Gmail API still NOT deployed.**
 
 Evidence-first nationwide industrial research, buyer matching, persistent lead tracking, outreach drafting, Gmail safety gates, optional Google Sheets synchronization, and a real initial public-source research seed. This system facilitates introductions; Tropic Commerce does **not** buy, transport, or own equipment.
 
@@ -8,16 +8,33 @@ Evidence-first nationwide industrial research, buyer matching, persistent lead t
 
 | Component | Status |
 |---|---|
-| SQLite persistent database, event deduplication, evidence and score history | Implemented and regression-tested |
+| SQLite persistent database, independent event/equipment/buyer gates and deduplication | Implemented and regression-tested (40 offline tests) |
 | Published buyer/referral rules | 9 programs curated from official pages, revalidate deal-by-deal |
-| Real initial research | 34 initial event signals held in a private local research archive/connected Google Sheet, not included in this public code repository |
+| Real initial research | 34 public-source facility event signals; neither equipment for sale nor outreach contacts confirmed |
 | Google News RSS (diverse nationwide search topics) | Working adapter and mocked-feed test; external live fetching requires network |
 | Pennsylvania + Wisconsin government WARN | Working structured parsers / industrial filtering; external live fetching requires network |
 | Lead scoring and buyer-category compatibility | Implemented, estimates only; actual program eligibility is never automatic |
 | Draft generation and suppression | Implemented and tested; no mail sent |
 | Gmail send and reply polling | Implemented API boundary; requires independent OAuth credentials for **jackson@tropiccommerce.com**; disabled |
-| Google Sheets sync | Implemented; requires an exact existing native Sheet ID and appropriate API credentials |
+| Google Sheets sync | V2 append-only stable-ID planning with dry-run and conflict logging; existing sheet is authoritative; standalone API credentials still needed |
 | Host/scheduled code execution | Not deployed; manually runnable GitHub workflow only; **existing ChatGPT automation already covers 6am/1pm CT research** |
+
+## V2 contact-enrichment improvements
+
+V2 keeps the original codebase and adds a distinct contact module (`contacts.py`), independent mandatory qualification gates, company-level routing tiers, and a regulatory-permit PDF text extractor. A public document email is a **candidate** until its source, professional relevance and current role have been verified.
+
+- **Tier A:** current role-relevant individual (e.g., plant or engineering manager), published business email; may qualify for a personal equipment inquiry.
+- **Tier B:** appropriate official company/facility inbox; eligible only for a short routing inquiry.
+- **Tier C:** official phone/contact form; queued for manual work, never email-ready.
+- **Tier D:** outdated/unverified/inferred/irrelevant HR/legal/suppressed contact; ineligible.
+
+A contact never turns an unverified event into an outreach-ready lead. Independent flags require verified event, plausible equipment type, verified compatible buyer category, qualified live email route, freshness, no sold/excluded asset, suppression checks, and no prior send.
+
+**Current real dry-run:** 34 pre-existing leads; 11 (32.4%) have a relevant contact route; 6 (17.6%) have verified published A/B email routes; three direct named professional routes, three company/facility routing inboxes and eight alternate phone/form routes. Four have *provisionally* satisfied local eligibility logic; all require live send-time checks. The Maynard Steel receivership lead is excluded because the foundry was acquired in December 2026. Two non-WARN manufacturer installation signals are stored as unverified research.
+
+The existing native tracker at https://docs.google.com/spreadsheets/d/1LeM5_fgZbG1uTr2Ipmsuqu3KZAc4hiYZ7ltLyHM-wrY/edit has five added sidecar tabs: Contact Routes, Alternate Action Queue, Lead Review Queue, Research Signals, and V2 Enrichment Status. Original lead rows, outreach log, suppression records and transactions were **not** rewritten. Older Dashboard/Lead Pipeline readiness figures may lag newer V2 Enrichment Status; consult the latter for the current research snapshot and revalidate before sending.
+
+See [V2 Changes & Safeguards](docs/V2_CHANGELOG.md) and [Contact Research Playbook](docs/CONTACT_RESEARCH.md).
 
 ## Quick start (Python 3.10+)
 
@@ -28,15 +45,16 @@ python -m pip install -e .
 cp .env.example .env
 
 tropic-assets init
-# Optional: import a separately obtained private seed CSV into your local copy
-# tropic-assets import-csv /path/to/verified_event_seed.csv
+tropic-assets import-csv data/verified_event_seed_2026-12-17.csv
 tropic-assets report
+tropic-assets contact-report
+tropic-assets enrich-plan
 tropic-assets export --dir exports
 ```
 
 Core software uses only Python's standard library; `pip install -e '.[google]'` adds optional Google API dependencies. You can also run without installing during development: `PYTHONPATH=src python -m tropic_assets.cli report`.
 
-The private research seed and SQLite database are not committed to public GitHub. Each `import-csv` pass uses a stable `company + facility + event type + event year` key. The same lead may collect independent evidence URLs but cannot multiply duplicate leads. Do **not** import AI-generated company guesses: source URL, real company, and actual event context are mandatory. Automated RSS ingestion stops at **unverified raw signals** until someone examines the original source and equipment category.
+Each `import-csv` pass uses a stable `company + facility + event type + event year` key. The same lead may collect independent evidence URLs but cannot multiply duplicate leads. Do **not** import AI-generated company guesses: source URL, real company, and actual event context are mandatory. Automated RSS ingestion stops at **unverified raw signals** until someone examines the original source and equipment category.
 
 ## Research and usage
 
@@ -44,12 +62,17 @@ The private research seed and SQLite database are not committed to public GitHub
 # Network access needed; each command has bounded requests and error reporting
 # News headlines are unverified until promoted after independent review
 tropic-assets research-rss
+tropic-assets research-nonwarn   # machinery replacements, upgrades, relocations — raw signals only
 
 # Pull official Pennsylvania WARN entries for curated manufacturing/warehouse names
 tropic-assets research-pa
 tropic-assets research-wi
 
 tropic-assets report
+
+# Public regulatory permit, already downloaded, parsed as D-TIER UNVERIFIED candidates
+# pip install -e ".[pdf]"
+# tropic-assets inspect-permit /path/to/public-permit.pdf --source-url https://state.gov/permit.pdf
 
 # Prepare nontransmitted personalized draft for an existing lead
 tropic-assets draft TC-<LEAD_ID>
@@ -79,7 +102,9 @@ The native Google Sheet **Industrial Asset Sourcing — Lead & Outreach Tracker*
 tropic-assets sync-sheet --id <EXISTING_SHEET_ID>
 ```
 
-This writes eight tabs in place without creating duplicates: Dashboard, Lead Pipeline, Outreach Email Log, Equipment Opportunities, Buyer Directory, Referral Transactions, Suppression List, Research Run Log. Rows are entered as raw text to prevent spreadsheet formula injection. Deleting source records from Sheets does not modify the database. A ChatGPT automation working directly in the Sheet is a **different** runner; don't assume it has synchronized a disconnected local SQLite installation.
+V2 **never overwrites existing rows**. The live Google Sheet is authoritative for outreach, suppression, manual notes, replies, equipment and transactions; the standalone SQLite copy is a research cache. `sync-sheet --id ID` performs DRY RUN of stable-ID reconciliation by default; `sync-sheet --id ID --apply` appends only unseen rows, aborting on duplicate IDs or detected concurrent edits. Never run two automated writers at once. V2 adds five contact/enrichment/research tabs. Existing historical Dashboard and Lead Pipeline rows are preserved even when older V1 stage values disagree; investigate conflicts rather than silently overwriting.
+
+The authorized ChatGPT outbound task is already scheduled for Dec 18, 2026 at 7am Central and reads the new tabs. Do NOT run the standalone Gmail sender while that task is responsible for outreach. Rows are written as raw text to avoid formula injection. Do not mistake a disconnected local SQLite copy for automatic live synchronization.
 
 ## Gmail security: DO NOT activate until explicitly approved
 
@@ -110,7 +135,7 @@ Typical hourly logic for a future authenticated hosted worker: monitor source in
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Coverage includes stable ID deduplication, repeated seed imports, unknown equipment gating, government-only event signals, optout suppression, reply classification, unrelated office layoffs, public auctions not treated as off-market, buyer exclusivity, and no-live-email switches. The user-facing initial research is not proof of actual commission eligibility.
+Coverage now includes **40** offline tests: independent event/contact/buyer readiness, A/B/C/D routing, unverified mail exclusion, source candidate extraction, old closures, acquired assets, score preservation, duplicate events, suppression, prior outreach, same-ID stale-sheet conflicts, interrupted sync recovery, Gmail message-ID de-duplication, buyer exclusivity, and sender disabled-by-default safeguards. The user-facing initial research is not proof of actual commission eligibility.
 
 ## File layout
 
@@ -126,4 +151,4 @@ tests/                  no-network safety regression suite
 .env.example            no passwords or real OAuth keys
 ```
 
-**Limitations:** Not a zero-touch production crawler; nationwide source coverage is incomplete; source updates and program terms require re-verification; zero contacts have been verified to have equipment disposal authority; no incoming reply has been observed; no referral fees agreed; no email sent; no purchase or revenue recorded. All financial outcomes are contingent.
+**Limitations:** Not a zero-touch production crawler; nationwide official government data adapters remain limited; PDF permits require downloaded publicly readable files and optional `pypdf`; current contact roles/actual asset-disposal authority need further validation. No asset has been confirmed for sale, no buyer referral registered, no email sent, no commission received. The one-time ChatGPT campaign will validate and may send fewer than 10 (including zero) on Dec 18. The Python system still needs independent Google OAuth / cloud deployment, and its sync function has only been proven by offline regression simulation, not authenticated Python production use. Do not publish private contact datasets, the SQLite file or Gmail responses in this public repository.
