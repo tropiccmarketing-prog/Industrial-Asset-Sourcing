@@ -20,7 +20,8 @@ def event(**kwargs):
                   source_url='https://example.org/warn/legit',source_credibility='official',
                   event_summary='Official facility closure notice.', equipment_category='cnc',
                   probable_equipment='CNC possible only',equipment_status=POTENTIAL_ONLY,
-                  contact_name='Alex Example',contact_email='alex@example.org',contact_status='verified_decision_maker')
+                  contact_name='Alex Example',contact_title='Plant Manager',contact_email='alex@example.org',contact_status='verified_decision_maker',
+                  event_verified=True,equipment_relevance_verified=True,buyer_route_verified=True)
     result.update(kwargs)
     return result
 
