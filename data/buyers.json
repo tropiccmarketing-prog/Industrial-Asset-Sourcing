@@ -1,0 +1,74 @@
+[
+  {
+    "id":"king_surplus", "name":"King Surplus", "program_url":"https://kingsurplus.com/finders-program", "verified_on":"2026-12-17", "confirmed_program":true,
+    "categories":["complete_facility","cnc","metal_fabrication","plastics","industrial_other"],
+    "compensation":"<$10k: $500; $10k-$24,999: $1,000; $25k+: 5% first $100k, 4% next $400k, 3% next $500k, 2% thereafter; based on purchase price paid to seller",
+    "registration":"Sign finder's agreement; register before identifying seller to King Surplus; obtain vendor number and acknowledgment; make direct decision-maker introduction",
+    "offmarket_required":true,"seller_intro_required":true,"exclusive_submission":false,
+    "notes":"A public closure notice or unintroduced business name alone is NOT a qualifying find. No commitment until signed agreement."
+  },
+  {
+    "id":"ez_systems", "name":"EZ Systems", "program_url":"https://ezsystems.com/equipment-finders-fee-program", "verified_on":"2026-12-17", "confirmed_program":true,
+    "categories":["cnc","metal_fabrication","complete_facility"],
+    "compensation":"30% of gross profit (sale price minus purchase price); on qualifying auction-house shop leads, 30% of EZ's commission instead",
+    "registration":"Lead registered after written acknowledgment; use tip form; finder agreement at first registration",
+    "offmarket_required":true,"seller_intro_required":false,"exclusive_submission":false,
+    "notes":"Equipment cannot be publicly listed; excludes referrals already in EZ's pipeline. Side finds only."
+  },
+  {
+    "id":"machine_factory_outlet", "name":"Machine Factory Outlet", "program_url":"https://machinefactoryoutlet.com/referral-program/", "verified_on":"2026-12-17", "confirmed_program":true,
+    "contact":"referrals@mfogroup.com", "categories":["cnc","metal_fabrication","complete_facility"],
+    "compensation":"Up to $2,500 for outright machine purchase; 10% of profits for brokered sale; larger transactions individually negotiated",
+    "registration":"Complete form or email referral and receive registration confirmation",
+    "offmarket_required":false,"seller_intro_required":false,"exclusive_submission":false,
+    "notes":"Confirm eligibility, fee basis and written terms for the specific opportunity; do not assume off-market exemption."
+  },
+  {
+    "id":"orbitbid", "name":"OrbitBid", "program_url":"https://www.orbitbid.com/contact-us/submit-auction-leads/", "verified_on":"2026-12-17", "confirmed_program":true,
+    "categories":["complete_facility","industrial_other","warehouse","packaging","printing"],
+    "compensation":"Negotiated share of net income on qualifying auction; site states historic fees $500 to >$100,000",
+    "registration":"Submit lead through official auction referral form; get written acknowledgment and fee arrangement",
+    "offmarket_required":false,"seller_intro_required":false,"exclusive_submission":false,
+    "notes":"Broad liquidation categories require deal-by-deal acceptance. Related to Miedema; treat as same buyer group for duplicate submissions."
+  },
+  {
+    "id":"miedema", "name":"Miedema Asset Management", "program_url":"https://www.miedemaassetmanagementgroup.com/finders-fee/", "verified_on":"2026-12-17", "confirmed_program":true,
+    "contact":"referrals@1800lastbid.com", "categories":["complete_facility","industrial_other","warehouse","packaging","printing"],
+    "compensation":"Negotiated finder fee if unknown lead converts to auction",
+    "registration":"Official finder submission form with terms; obtain written acceptance before confidential disclosure",
+    "offmarket_required":false,"seller_intro_required":false,"exclusive_submission":true,
+    "notes":"Published terms prohibit disclosing a referred auction lead to other parties; enforce lead-level exclusive lock."
+  },
+  {
+    "id":"jones_swenson", "name":"Jones Swenson Auctions", "program_url":"https://jonesswenson.com/jones-swenson-auction-pays-for-auction-referrals/", "verified_on":"2026-12-17", "confirmed_program":true,
+    "contact":"Scott@JonesSwenson.com", "categories":["complete_facility","industrial_other","warehouse","metal_fabrication","packaging"],
+    "compensation":"Up to 20% of Jones Swenson's auction commission or fee, NOT gross proceeds",
+    "registration":"Speak to business owner, introduce auctioneer, then call/email with referral; first-come-first-served",
+    "offmarket_required":false,"seller_intro_required":true,"exclusive_submission":false,
+    "notes":"Published example implies owner contact and advance introduction, not just scraped public notice."
+  },
+  {
+    "id":"redfield", "name":"Redfield Group Auctions", "program_url":"https://www.redfieldgroup.com/page/referral", "verified_on":"2026-12-17", "confirmed_program":true,
+    "categories":["complete_facility","industrial_other","warehouse","packaging"],
+    "compensation":"20% referral fee; underlying calculation should be confirmed in writing",
+    "registration":"Referral form or call; verify exact eligible amount and fee agreement",
+    "offmarket_required":false,"seller_intro_required":false,"exclusive_submission":false,
+    "notes":"Broad nationwide auction services but specific equipment acceptance requires confirmation."
+  },
+  {
+    "id":"sterling", "name":"Sterling Machinery", "program_url":"https://www.sterlingmachinery.com/finders-fees-machinery-opportunities", "verified_on":"2026-12-17", "confirmed_program":true,
+    "categories":["cnc","metal_fabrication","complete_facility"],
+    "compensation":"Negotiated; conditional on qualifying business and final agreement",
+    "registration":"Contact Sterling and obtain written terms for the deal",
+    "offmarket_required":false,"seller_intro_required":false,"exclusive_submission":false,
+    "notes":"CNC, fabrication, metal tooling, machine shops and plant closures documented."
+  },
+  {
+    "id":"first_place", "name":"First Place Machinery", "program_url":"https://www.firstplacemachinery.com/sell-your-equipment", "verified_on":"2026-12-17", "confirmed_program":true,
+    "categories":["cnc","plastics","electronics","complete_facility"],
+    "compensation":"Negotiated finder's fee for confidential leads resulting in purchase of surplus equipment",
+    "registration":"Confidential contact; establish fee and lead protection in writing before sharing identifiable seller",
+    "offmarket_required":false,"seller_intro_required":false,"exclusive_submission":false,
+    "notes":"Published finder's fee statement; specific machine acceptance required."
+  }
+]
