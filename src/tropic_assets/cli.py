@@ -10,10 +10,12 @@ from .core import Store, buyer_directory, utcnow
 from .outreach import build_draft, send_one, poll_replies
 from .sources import ingest_rss_signals, monitor_pennsylvania_warn, monitor_wisconsin_warn
 from .sheets import sync_native_sheet
+from .contacts import enrichment_worklist, contact_metrics, extract_contact_candidates, extract_pdf_contact_candidates
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BUYERS = ROOT / "data" / "buyers.json"
 DEFAULT_QUERIES = ROOT / "config" / "rss_queries.json"
+DEFAULT_NONWARN=ROOT / "config" / "nonwarn_queries.json"
 
 
 def cli_db(args):
@@ -28,6 +30,12 @@ def main(argv=None):
     imp = sub.add_parser("import-csv", help="Deduplicate and qualify vetted company event records")
     imp.add_argument("file")
     sub.add_parser("research-rss", help="Capture RSS HEADLINES as unverified raw signals, never send")
+    sub.add_parser("research-nonwarn", help="Capture NON-WARN modernization, relocation and machine replacement signals")
+    sub.add_parser("enrich-plan", help="List per-company contact-research queries without sending or making guessed contacts")
+    sub.add_parser("contact-report", help="Report contact tiers and verified routing coverage")
+    pdf=sub.add_parser("inspect-permit",help="Extract UNVERIFIED email candidates from a public permit PDF; does not send")
+    pdf.add_argument("pdf_path", help="Already downloaded public PDF path")
+    pdf.add_argument("--source-url",required=True,help="Official public PDF URL used for manual verification")
     sub.add_parser("research-pa", help="Monitor official Pennsylvania WARN public page")
     sub.add_parser("research-wi", help="Monitor Wisconsin DWD official industrial facility closure table")
     sub.add_parser("report", help="Print verified-funnel metrics and leading prospects")
@@ -41,6 +49,7 @@ def main(argv=None):
     supp.add_argument("--reason", required=True)
     sh = sub.add_parser("sync-sheet", help="Write to known native tracker (requires Google credentials)")
     sh.add_argument("--id", default="")
+    sh.add_argument("--apply", action="store_true", help="Explicit opt-in append-only reconciliation; default dry-run")
     send = sub.add_parser("send-one", help="LIVE SEND: gated by 2 switches, verified account/address, and --confirm-live")
     send.add_argument("lead_id")
     send.add_argument("--confirm-live", action="store_true")
@@ -56,6 +65,14 @@ def main(argv=None):
             data = store.import_csv(args.file,buyers)
         elif args.command == "research-rss":
             data = ingest_rss_signals(store,DEFAULT_QUERIES)
+        elif args.command == "research-nonwarn":
+            data = ingest_rss_signals(store,DEFAULT_NONWARN)
+        elif args.command == "enrich-plan":
+            data = {"companies":enrichment_worklist(store)}
+        elif args.command == "contact-report":
+            data = contact_metrics(store)
+        elif args.command == "inspect-permit":
+            data = {"candidates_unverified":extract_pdf_contact_candidates(Path(args.pdf_path).read_bytes(),args.source_url)}
         elif args.command == "research-pa":
             data = monitor_pennsylvania_warn(store,buyers)
         elif args.command == "research-wi":
@@ -70,14 +87,14 @@ def main(argv=None):
             store.suppress(args.email,args.company,args.reason)
             data = {"suppressed":True,"address":args.email,"company":args.company}
         elif args.command == "sync-sheet":
-            data = sync_native_sheet(store,buyers,args.id)
+            data = sync_native_sheet(store,buyers,args.id,apply=args.apply)
         elif args.command == "send-one":
             data = send_one(store,args.lead_id,args.confirm_live)
         elif args.command == "poll-replies":
             data = poll_replies(store)
         else:
             p.error("Unknown command")
-        if args.command in {"import-csv", "research-rss", "research-pa", "research-wi"}:
+        if args.command in {"import-csv", "research-rss", "research-pa", "research-wi", "research-nonwarn"}:
             import secrets
             rid = "RUN-" + secrets.token_hex(8).upper()
             err = data.get("errors", [])
