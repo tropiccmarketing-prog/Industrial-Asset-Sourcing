@@ -12,39 +12,44 @@ from .contacts import choose_contact, list_contacts
 
 AUTHORIZED_SENDER = "jackson@tropiccommerce.com"
 
-def draft_for_lead(lead: dict[str, Any], contact: dict[str,Any] | None = None) -> tuple[str, str]:
+def draft_for_lead(lead: dict[str, Any], contact: dict[str, Any] | None = None) -> tuple[str, str]:
+    """Short, truthful equipment-availability inquiry, never a buyer impersonation.
+
+    The opening message does not disclose the referral business model unnecessarily,
+    but never claims we are the direct purchaser or have made a binding offer.
+    """
     company = lead["company"]
-    if contact and contact.get('tier')=='B':
-        place=lead.get('city') or lead.get('state') or 'your'
-        subject=f'Surplus machinery inquiry — {company}'
-        body=(f"Hello,\n\nI was hoping you could direct me to the person responsible for "
-              f"selling surplus machinery or industrial equipment at your {place} facility. "
-              "I work with industrial equipment buyers and would appreciate being put in touch "
-              "with the appropriate colleague.\n\nThanks,\nJackson\nTropic Commerce")
-        return subject,body
-    city = lead.get("city") or lead.get("state") or "your facility"
+    location = (lead.get("city") or lead.get("state") or "your").strip()
     evt = (lead.get("event_type") or "").lower()
-    if evt == "closure":
-        subject = f"Equipment at {company}'s {city} facility"
-        detail = f"I came across the announcement concerning your {city} facility."
-        question = "Would your team expect to sell any industrial equipment or machinery during the transition?"
-    elif evt == "relocation":
-        subject = f"Machinery at {company}'s {city} facility"
-        detail = f"I saw that {company} is planning a facility move."
-        question = "Are there any machines or assets you expect to sell rather than relocate?"
-    elif evt == "upgrade":
-        subject = f"Equipment replacement at {company}"
-        detail = f"I noticed information about manufacturing upgrades at {company}."
-        question = "Do you anticipate disposing of any replaced or surplus machinery?"
+
+    if evt in ("closure", "plant_closure", "production_line_closure"):
+        context = f"I saw the announcement about your {location} facility."
+        question = "Do you expect to sell any older machinery or equipment as part of the transition?"
+    elif evt in ("relocation", "production_relocation"):
+        context = f"I saw the update about your {location} facility."
+        question = "Are there any machines you plan to sell rather than relocate?"
+    elif evt in ("upgrade", "modernization", "equipment_replacement", "machinery_installation"):
+        context = f"I saw the update about equipment changes at {company}."
+        question = "Is any of the older machinery available for sale?"
     else:
-        subject = f"Industrial equipment inquiry — {company}"
-        detail = f"I came across information about operational changes at {company}."
-        question = "Is your team considering selling any surplus machinery or industrial equipment?"
+        context = f"I'm reaching out regarding equipment at your {location} facility."
+        question = "Do you have any surplus machinery or equipment that might be available for sale?"
+
+    subject = f"Equipment availability — {company}"
+    if contact and contact.get("tier") == "B":
+        body = (
+            f"Hi,\n\n{context} {question}\n\n"
+            "If someone else handles machinery sales at that facility, could you point me "
+            "in the right direction?\n\n"
+            "Thanks,\nJackson\nTropic Commerce"
+        )
+        return subject, body
+
     first_name = ((contact.get("full_name") if contact else "") or lead.get("contact_name") or "").strip().split(" ")[0]
-    greeting = f"Hi {first_name}," if first_name else "Hello,"
+    greeting = f"Hi {first_name}," if first_name else "Hi,"
     body = (
-        f"{greeting}\n\n{detail}\n\n{question} I work with industrial equipment buyers "
-        "and may be able to help make a suitable introduction.\n\n"
+        f"{greeting}\n\n{context} {question} "
+        "I'm interested in details if anything is available.\n\n"
         "Thanks,\nJackson\nTropic Commerce"
     )
     return subject, body
@@ -114,7 +119,7 @@ def send_one(store: Store, lead_id: str, explicit_confirmation: bool = False) ->
     if profile.get('emailAddress','').lower()!=AUTHORIZED_SENDER:
         raise PermissionError('Google OAuth sender identity mismatch')
     subject,body=draft_for_lead(lead,contact)
-    full_body=body+'\n\nTropic Commerce\n'+address+"\nTo opt out of future messages, reply 'remove'."
+    full_body=body+'\n\nTropic Commerce LLC | '+address+"\nTo stop future emails, reply 'remove'."
     oid='MSG-'+hashlib.sha256((lead_id+'|'+recipient).encode()).hexdigest()[:18]
     # Gmail API is not an idempotent send endpoint. Reserve in durable SQLite
     # before requesting a send. Any error beyond this point must be reconciled.
