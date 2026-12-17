@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+private/
+exports/
+*.xlsx
+.DS_Store
+.venv/
+
+# Commercial lead research stays private, outside the public code repository
+data/build_seed.py
+data/verified_event_seed_*.csv
+PROJECT_BRIEF.txt
