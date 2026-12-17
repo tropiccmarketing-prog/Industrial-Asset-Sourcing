@@ -5,7 +5,7 @@
 - The starting cohort remains **34 unique event leads**, all closure-related. 28 have official-source labels. No inventory or completed referral is confirmed.
 - **14 documented contact routes** cover **11 businesses (32.4%)**, improving from only 3 published professional emails (8.8%). This is *route coverage*, not necessarily email eligibility.
 - **6 businesses (17.6%)** have a Tier A/B published email route; 3 A-type named relevant professional routes, 3 B-type general/facility inboxes. Two A contacts are not eligible for outreach: one older permit requires role recency recheck, and one receiver's sale was completed. Other 8 C-tier phone/form routes are not email-ready.
-- **4 leads** currently pass local provisional event/equipment/buyer/contact stage; all require time-of-send mailbox, suppression, recency and liquidation checks. No live messages sent.
+- **4 leads** currently pass local provisional event/equipment/buyer/contact stage; all require time-of-send mailbox, suppression, recency and liquidation checks. No live messages sent. **23 other initial records remain raw prospects** under the independent-event-verification gate, even where the original source was government-labeled; the original 28 government-source labels are not themselves proof of current asset availability.
 - A Wisconsin receiver lead was **excluded** because a December 2026 acquisition/sale resolved the core closure event; do not present its prior receiver as a new open-off-market finder lead.
 - Two manufacturer-sourced non-WARN equipment installation announcements retained as **unverified signals** (not equipment-for-sale claims).
 
@@ -17,7 +17,7 @@
 - `sources.py` and `config/nonwarn_queries.json`: original news and state WARN adapters plus targeted queries for machine replacements, new CNC installations, plant relocations and production-line modernization; source headlines remain unverified.
 - `sheets.py`: stable-ID append-only planner, no A1 replacement, no existing row mutation, simulated interrupted-run recovery, preflight snapshot check, conflict audit. LIVE operational Sheet is primary; SQLite secondary.
 - `cli.py`: `contact-report`, `enrich-plan`, `research-nonwarn`, `inspect-permit`, and `sync-sheet --apply` (opt-in). Never sends by default.
-- `tests/`: 40 offline tests passing on 2026-12-17. These tests do not prove live cloud deployment or live Gmail/Sheets API auth.
+- `tests/`: 44 offline tests passing on 2026-12-17. These tests do not prove live cloud deployment or live Gmail/Sheets API auth.
 
 ## Sheet and automation
 
