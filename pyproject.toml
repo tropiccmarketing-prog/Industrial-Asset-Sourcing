@@ -11,6 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 google = ["google-auth>=2.0", "google-api-python-client>=2.0"]
+pdf = ["pypdf>=5.0"]
 
 [project.scripts]
 tropic-assets = "tropic_assets.cli:main"
